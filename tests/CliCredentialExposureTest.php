@@ -94,7 +94,7 @@ try {
         || str_contains($created['output'], $pattern)
         || !preg_match('/^Package created: (.+)$/m', $created['output'], $packageMatch)
         || !preg_match('/^Recovery key: ([A-Za-z0-9_-]{43})$/m', $created['output'], $recoveryMatch)) {
-        throw new RuntimeException('The CLI could not create a package and emit a valid recovery key without exposing primary credentials: ' . $created['output']);
+        throw new RuntimeException('The CLI could not create a package and emit a valid recovery key without exposing credentials.');
     }
 
     $createdPackage = trim($packageMatch[1]);
