@@ -25,6 +25,12 @@ $recoveryKey = is_string($recoveryKey) ? $recoveryKey : '';
 putenv('SPK_PASSWORD');
 putenv('SPK_PATTERN');
 putenv('SPK_RECOVERY_KEY');
+if (isset($_ENV) && is_array($_ENV)) {
+    unset($_ENV['SPK_PASSWORD'], $_ENV['SPK_PATTERN'], $_ENV['SPK_RECOVERY_KEY']);
+}
+if (isset($_SERVER) && is_array($_SERVER)) {
+    unset($_SERVER['SPK_PASSWORD'], $_SERVER['SPK_PATTERN'], $_SERVER['SPK_RECOVERY_KEY']);
+}
 
 if ($recoveryKey !== '' && ($password !== '' || $pattern !== '')) {
     sodium_memzero($password);
@@ -45,7 +51,6 @@ $temp = null;
 $exitCode = 0;
 try {
     if ($recoveryKey !== '') {
-        $recoveryKey = trim($recoveryKey);
         if (!preg_match('/^[A-Za-z0-9_-]{43}$/', $recoveryKey)) {
             throw new RuntimeException('Invalid recovery key.');
         }
