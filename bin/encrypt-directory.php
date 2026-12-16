@@ -22,6 +22,12 @@ $password = is_string($password) ? $password : '';
 $pattern = is_string($pattern) ? $pattern : '';
 putenv('SPK_PASSWORD');
 putenv('SPK_PATTERN');
+if (isset($_ENV) && is_array($_ENV)) {
+    unset($_ENV['SPK_PASSWORD'], $_ENV['SPK_PATTERN']);
+}
+if (isset($_SERVER) && is_array($_SERVER)) {
+    unset($_SERVER['SPK_PASSWORD'], $_SERVER['SPK_PATTERN']);
+}
 
 if ($password === '' || $pattern === '') {
     sodium_memzero($password);
@@ -49,6 +55,7 @@ try {
     echo "Format: {$result['format']}\n";
     if ($result['recovery_key'] !== null) {
         echo "Recovery key: {$result['recovery_key']}\n";
+        sodium_memzero($result['recovery_key']);
     }
 } catch (Throwable) {
     fwrite(STDERR, "Unable to create package.\n");
