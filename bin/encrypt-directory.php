@@ -4,33 +4,58 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap.php';
 
-use SecurePackage\Project\V14PackageBuilder;
-use SecurePackage\Project\PackageId;
-use SecurePackage\Security\Validator;
+use SecurePackage\\Project\\V14PackageBuilder;
+use SecurePackage\\Project\\PackageId;
+use SecurePackage\\Security\\Validator;
 
-if ($argc !== 4) {
-    fwrite(STDERR, "Usage: php encrypt-directory.php <source-dir> <output-dir> <password>\n");
+if ($argc !== 3) {
+    fwrite(STDERR, "Usage: php encrypt-directory.php <source-dir> <output-dir>\n");
+    fwrite(STDERR, "Set SPK_PASSWORD and SPK_PATTERN in the process environment; do not pass secrets as arguments.\n");
     exit(1);
 }
 
-[, $source, $output, $password] = $argv;
-$pattern = getenv('SPK_PATTERN') ?: '';
-if ($pattern === '') { fwrite(STDERR, "SPK_PATTERN environment variable is required.\n"); exit(1); }
+[, $source, $output] = $argv;
+
+$password = getenv('SPK_PASSWORD');
+$pattern = getenv('SPK_PATTERN');
+$password = is_string($password) ? $password : '';
+$pattern = is_string($pattern) ? $pattern : '';
+putenv('SPK_PASSWORD');
+putenv('SPK_PATTERN');
+
+if ($password === '' || $pattern === '') {
+    sodium_memzero($password);
+    sodium_memzero($pattern);
+    fwrite(STDERR, "SPK_PASSWORD and SPK_PATTERN are required in the process environment.\n");
+    exit(1);
+}
+
+$exitCode = 0;
 try {
     Validator::validatePassword($password);
     Validator::validatePattern($pattern);
-    if (!is_dir($source)) throw new RuntimeException('Source directory does not exist.');
+    if (!is_dir($source)) {
+        throw new RuntimeException('Source directory does not exist.');
+    }
+
     $packageId = PackageId::generate();
     $packageDir = rtrim($output, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $packageId;
-    @mkdir($packageDir, 0700, true);
+    if (!mkdir($packageDir, 0700, true)) {
+        throw new RuntimeException('Unable to create the package output directory.');
+    }
+
     $result = (new V14PackageBuilder())->build($source, $packageDir, $password, $pattern, $packageId, true);
     echo "Package created: {$packageDir}\n";
     echo "Format: {$result['format']}\n";
-    if ($result['recovery_key'] !== null) echo "Recovery key: {$result['recovery_key']}\n";
-} catch (Throwable $e) {
+    if ($result['recovery_key'] !== null) {
+        echo "Recovery key: {$result['recovery_key']}\n";
+    }
+} catch (Throwable) {
     fwrite(STDERR, "Unable to create package.\n");
-    exit(2);
+    $exitCode = 2;
 } finally {
     sodium_memzero($password);
     sodium_memzero($pattern);
 }
+
+exit($exitCode);
