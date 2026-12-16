@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap.php';
 
-use SecurePackage\\Project\\V14PackageBuilder;
-use SecurePackage\\Project\\PackageId;
-use SecurePackage\\Security\\Validator;
+use SecurePackage\Project\V14PackageBuilder;
+use SecurePackage\Project\PackageId;
+use SecurePackage\Security\Validator;
 
 if ($argc !== 3) {
     fwrite(STDERR, "Usage: php encrypt-directory.php <source-dir> <output-dir>\n");
