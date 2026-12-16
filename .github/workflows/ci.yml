@@ -116,3 +116,7 @@ jobs:
       - name: Release signer external trust-root test
         shell: pwsh
         run: php tests/ReleaseSignerExternalTrustTest.php
+
+      - name: CLI credential privacy and round-trip
+        shell: pwsh
+        run: php tests/CliCredentialExposureTest.php
