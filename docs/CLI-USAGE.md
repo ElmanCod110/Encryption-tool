@@ -90,7 +90,7 @@ Set `SPK_PASSWORD` and `SPK_PATTERN` using the same hidden-prompt procedure abov
 
 ## Restore with the independent recovery key
 
-Set only `SPK_RECOVERY_KEY`; do not set it together with the password/pattern pair.
+Set only `SPK_RECOVERY_KEY`; do not set it together with the password/pattern pair. The V14 recovery key is a **case-sensitive 43-character Base64URL value**. Preserve its exact case; do not convert it to hexadecimal or uppercase.
 
 ### Windows PowerShell
 
