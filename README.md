@@ -46,14 +46,14 @@ The repository root contains the active application source and security tooling.
 
 Point Apache/XAMPP at the `public/` directory and open the application entry point.
 
-The server package engine is exposed through the main application UI and CLI helpers:
+The server package engine is exposed through the main application UI and CLI helpers. The CLI accepts only file paths as arguments; passwords, patterns, and recovery keys must be supplied through short-lived process environment variables.
 
 ```text
-php bin/encrypt-directory.php <source-dir> <package-dir> <password> <pattern>
-php bin/decrypt-package.php <package-dir> <destination-dir> <password> <pattern>
+php bin/encrypt-directory.php <source-dir> <output-dir>
+php bin/decrypt-package.php <package-dir-or-spkg14> <output-dir>
 ```
 
-A generated package may also expose a one-time recovery key. Keep that key outside the package and outside logs.
+Follow the [CLI usage guide](docs/CLI-USAGE.md) for hidden prompts on Windows PowerShell and Bash. Do not pass credentials as command-line arguments. A generated package may also expose a one-time recovery key; store it offline and separately from the package.
 
 ## Production security baseline
 
@@ -104,6 +104,7 @@ The application treats cryptography, parsing, filesystem handling, authenticatio
 - [Contribution guide](CONTRIBUTING.md)
 - [Support](SUPPORT.md)
 - [Deployment guide](docs/DEPLOYMENT.md)
+- [Secure CLI usage](docs/CLI-USAGE.md)
 - [Format specification](docs/FORMAT.md)
 - [Threat model](docs/THREAT-MODEL.md)
 - [Migration notes](docs/MIGRATION.md)
