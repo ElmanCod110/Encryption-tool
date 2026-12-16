@@ -2,6 +2,7 @@
 
 ## Unreleased — v1.0.0 readiness, API reliability, and storage hardening
 
+- Removed password, pattern, and recovery-key positional arguments from the V14 CLI. The tools now read credentials from process environment variables, clear their child-process environment copies after reading, and have a CLI create/restore regression test.
 - Put API configuration loading and service initialization inside the generic error boundary; typed authentication failures now return HTTP 401, and missing resources are separated from storage/programming failures.
 - Added typed archive-step conflicts, rejected archive/package input, and storage faults so malformed input can return a documented 4xx while I/O failures remain generic 500 responses.
 - Hardened restore rollback, controller path cleanup, portable archive publication, and resumable-upload deletion with ownership checks, no-overwrite publication, post-cleanup verification, and surfaced cleanup errors.
