@@ -1,5 +1,7 @@
 # Reproducible Release QA Matrix
 
+For the exact manual Windows/XAMPP, CLI, browser, target-host KDF, independent review, and signing procedures, follow [Manual Release Validation](MANUAL-RELEASE-VALIDATION.md).
+
 This checklist separates automated checks from manual deployment and browser checks. A checkbox is not evidence of a pass: record the run URL, environment, date, commit and outcome when the test actually runs.
 
 ## Result vocabulary
