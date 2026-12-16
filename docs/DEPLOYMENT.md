@@ -33,6 +33,10 @@ composer install --no-interaction --prefer-dist --no-progress
 composer audit --no-interaction
 ```
 
+## Command-line usage
+
+The standalone V14 tools do not accept secrets as command-line arguments. Supply passwords/patterns or a recovery key through temporary process environment variables and clear them after use. Follow [CLI Usage](CLI-USAGE.md) for PowerShell and Bash examples.
+
 ## Release signing
 
 Keep the Ed25519 private release key outside the repository. After signing the active source tree, distribute the exact SHA-256 archive checksum and the public trust key through an independent channel.
