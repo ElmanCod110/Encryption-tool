@@ -23,6 +23,7 @@ foreach ($environmentNames as $name) {
 
 $password = 'Strong!Password2026#';
 $pattern = 'Az!71_xYp#42Qw9';
+$recoveryKey = '';
 
 $run = static function (string $script, array $arguments) use ($root): array {
     $command = array_merge([PHP_BINARY, $script], $arguments);
@@ -91,11 +92,13 @@ try {
     if ($created['exit_code'] !== 0
         || str_contains($created['output'], $password)
         || str_contains($created['output'], $pattern)
-        || !preg_match('/^Package created: (.+)$/m', $created['output'], $packageMatch)) {
-        throw new RuntimeException('The CLI could not create a package without exposing primary credentials: ' . $created['output']);
+        || !preg_match('/^Package created: (.+)$/m', $created['output'], $packageMatch)
+        || !preg_match('/^Recovery key: ([A-Za-z0-9_-]{43})$/m', $created['output'], $recoveryMatch)) {
+        throw new RuntimeException('The CLI could not create a package and emit a valid recovery key without exposing primary credentials: ' . $created['output']);
     }
 
     $createdPackage = trim($packageMatch[1]);
+    $recoveryKey = $recoveryMatch[1];
     if (!is_dir($createdPackage)) {
         throw new RuntimeException('The CLI reported success but the package directory is missing.');
     }
@@ -113,13 +116,40 @@ try {
         throw new RuntimeException('The CLI could not restore the package using process credentials.');
     }
 
-    echo "CLI credential exposure and round-trip tests passed.\n";
+    $ambiguousRestore = $base . DIRECTORY_SEPARATOR . 'ambiguous-restore';
+    putenv('SPK_PASSWORD=' . $password);
+    putenv('SPK_PATTERN=' . $pattern);
+    putenv('SPK_RECOVERY_KEY=' . $recoveryKey);
+    $ambiguousCredentials = $run($decryptScript, [$createdPackage, $ambiguousRestore]);
+    putenv('SPK_PASSWORD');
+    putenv('SPK_PATTERN');
+    putenv('SPK_RECOVERY_KEY');
+
+    if ($ambiguousCredentials['exit_code'] !== 1
+        || !str_contains($ambiguousCredentials['output'], 'Choose either')
+        || str_contains($ambiguousCredentials['output'], $recoveryKey)) {
+        throw new RuntimeException('The restore CLI did not reject mixed primary and recovery credentials safely.');
+    }
+
+    $recoveryRestore = $base . DIRECTORY_SEPARATOR . 'recovery-restore';
+    putenv('SPK_RECOVERY_KEY=' . $recoveryKey);
+    $recovered = $run($decryptScript, [$createdPackage, $recoveryRestore]);
+    putenv('SPK_RECOVERY_KEY');
+
+    if ($recovered['exit_code'] !== 0
+        || str_contains($recovered['output'], $recoveryKey)
+        || file_get_contents($recoveryRestore . DIRECTORY_SEPARATOR . 'fixture.txt') !== 'cli-round-trip-fixture') {
+        throw new RuntimeException('The CLI could not restore the package using its generated base64url recovery key.');
+    }
+
+    echo "CLI credential exposure, password restore, and recovery-key restore tests passed.\n";
 } finally {
     putenv('SPK_PASSWORD');
     putenv('SPK_PATTERN');
     putenv('SPK_RECOVERY_KEY');
     sodium_memzero($password);
     sodium_memzero($pattern);
+    sodium_memzero($recoveryKey);
 
     foreach ($environmentNames as $name) {
         $previous = $previousEnvironment[$name];
