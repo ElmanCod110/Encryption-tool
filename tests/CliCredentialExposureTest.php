@@ -21,6 +21,9 @@ foreach ($environmentNames as $name) {
     putenv($name);
 }
 
+$password = 'Strong!Password2026#';
+$pattern = 'Az!71_xYp#42Qw9';
+
 $run = static function (string $script, array $arguments) use ($root): array {
     $command = array_merge([PHP_BINARY, $script], $arguments);
     $descriptors = [
@@ -74,8 +77,50 @@ try {
         throw new RuntimeException('The restore CLI does not fail clearly when process credentials are missing.');
     }
 
-    echo "CLI credential exposure tests passed.\n";
+    if (!mkdir($source, 0700, true)
+        || file_put_contents($source . DIRECTORY_SEPARATOR . 'fixture.txt', 'cli-round-trip-fixture') === false) {
+        throw new RuntimeException('Unable to create CLI round-trip source fixture.');
+    }
+
+    putenv('SPK_PASSWORD=' . $password);
+    putenv('SPK_PATTERN=' . $pattern);
+    $created = $run($encryptScript, [$source, $output]);
+    putenv('SPK_PASSWORD');
+    putenv('SPK_PATTERN');
+
+    if ($created['exit_code'] !== 0
+        || str_contains($created['output'], $password)
+        || str_contains($created['output'], $pattern)
+        || !preg_match('/^Package created: (.+)$/m', $created['output'], $packageMatch)) {
+        throw new RuntimeException('The CLI could not create a package without exposing primary credentials: ' . $created['output']);
+    }
+
+    $createdPackage = trim($packageMatch[1]);
+    if (!is_dir($createdPackage)) {
+        throw new RuntimeException('The CLI reported success but the package directory is missing.');
+    }
+
+    putenv('SPK_PASSWORD=' . $password);
+    putenv('SPK_PATTERN=' . $pattern);
+    $restored = $run($decryptScript, [$createdPackage, $restore]);
+    putenv('SPK_PASSWORD');
+    putenv('SPK_PATTERN');
+
+    if ($restored['exit_code'] !== 0
+        || str_contains($restored['output'], $password)
+        || str_contains($restored['output'], $pattern)
+        || file_get_contents($restore . DIRECTORY_SEPARATOR . 'fixture.txt') !== 'cli-round-trip-fixture') {
+        throw new RuntimeException('The CLI could not restore the package using process credentials.');
+    }
+
+    echo "CLI credential exposure and round-trip tests passed.\n";
 } finally {
+    putenv('SPK_PASSWORD');
+    putenv('SPK_PATTERN');
+    putenv('SPK_RECOVERY_KEY');
+    sodium_memzero($password);
+    sodium_memzero($pattern);
+
     foreach ($environmentNames as $name) {
         $previous = $previousEnvironment[$name];
         if ($previous === false) {
