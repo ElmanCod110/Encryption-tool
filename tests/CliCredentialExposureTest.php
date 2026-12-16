@@ -142,7 +142,24 @@ try {
         throw new RuntimeException('The CLI could not restore the package using its generated base64url recovery key.');
     }
 
-    echo "CLI credential exposure, password restore, and recovery-key restore tests passed.\n";
+    $wrongRecoveryKey = strtoupper($recoveryKey);
+    if ($wrongRecoveryKey === $recoveryKey) {
+        $wrongRecoveryKey = strtolower($recoveryKey);
+    }
+    if ($wrongRecoveryKey === $recoveryKey) {
+        throw new RuntimeException('The generated recovery-key fixture has no case-sensitive characters.');
+    }
+
+    $wrongRecoveryRestore = $base . DIRECTORY_SEPARATOR . 'wrong-recovery-restore';
+    putenv('SPK_RECOVERY_KEY=' . $wrongRecoveryKey);
+    $wrongRecovery = $run($decryptScript, [$createdPackage, $wrongRecoveryRestore]);
+    putenv('SPK_RECOVERY_KEY');
+    if ($wrongRecovery['exit_code'] !== 2 || is_dir($wrongRecoveryRestore)) {
+        throw new RuntimeException('The CLI accepted a case-modified recovery key or left a restore destination.');
+    }
+    sodium_memzero($wrongRecoveryKey);
+
+    echo "CLI credential exposure, password restore, case-sensitive recovery-key rejection, and recovery-key restore tests passed.\n";
 } finally {
     putenv('SPK_PASSWORD');
     putenv('SPK_PATTERN');
