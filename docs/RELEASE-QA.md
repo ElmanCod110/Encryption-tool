@@ -19,25 +19,25 @@ For a clean checkout with PHP 8.2+ and required extensions:
 
 | Check | Procedure | Expected result | Candidate status |
 | --- | --- | --- | --- |
-| Composer manifest and lock | `composer validate --strict --no-check-publish` | Manifest and committed lockfile agree | NOT RUN for a final release candidate; CI must validate the exact head |
-| Dependency audit | `composer audit --no-interaction` | No unreviewed advisories | NOT RUN for the final candidate; a Composer-generated `composer.lock` is now present on the reconciliation branch |
-| PHP syntax | `find app bin public tests -type f -name '*.php' -print0 \| xargs -0 -n1 php -l` | Every PHP file parses | Run linked CI for the exact head |
-| JavaScript syntax | `find public/client -type f -name '*.js' -print0 \| xargs -0 -n1 node --check` | Every JavaScript file parses | Run linked CI for the exact head |
-| Runtime self-check | `php bin/self-check.php` | Required runtime capabilities pass | Run linked CI for the exact head |
-| Source audit | `php bin/source-audit.php` | Source audit exits successfully | Run linked CI for the exact head |
-| Full security suite | `php bin/security-test.php --full` | Full security/regression suite exits successfully | Run linked CI for the exact head |
+| Composer manifest and lock | `composer validate --strict --no-check-publish` | Manifest and committed lockfile agree | PASS on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; rerun on the final release commit |
+| Dependency audit | `composer audit --no-interaction` | No unreviewed advisories | PASS on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; rerun on the final release commit |
+| PHP syntax | `find app bin public tests -type f -name '*.php' -print0 \| xargs -0 -n1 php -l` | Every PHP file parses | PASS on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; see CI run |
+| JavaScript syntax | `find public/client -type f -name '*.js' -print0 \| xargs -0 -n1 node --check` | Every JavaScript file parses | PASS on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; see CI run |
+| Runtime self-check | `php bin/self-check.php` | Required runtime capabilities pass | PASS on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; see CI and Release Gate runs |
+| Source audit | `php bin/source-audit.php` | Source audit exits successfully | PASS on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; see CI and Security runs |
+| Full security suite | `php bin/security-test.php --full` | Full security/regression suite exits successfully | PASS on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; see Security run |
 | PHPStan level 7 diagnostic | `vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress` | Existing findings are reported; new findings must be triaged rather than silently ignored | Non-blocking diagnostic reported 352 existing findings on the current audit attempt; see [Issue #42](https://github.com/ElmanCod110/Encryption-tool/issues/42). It is not marked PASS and is not a release gate yet |
-| PHP regression suite | `for test in tests/*.php; do php "$test" || exit 1; done` | Every PHP test exits successfully | Run linked CI for the exact head |
-| Windows smoke | CI workflow `windows-smoke` job | Composer lock validation/audit, PHP syntax, runtime self-check, source audit, V14 round-trip/restore/archive safety, browser V13 round-trip, external-trust-root signer test, and CLI password/recovery-key round trips pass on a Windows runner | Run linked CI for the exact head |
-| Browser V13 round-trip | `node tests/BrowserV13RoundTripTest.mjs` | Compatibility regression passes | Run linked CI for the exact head |
-| CLI credential handling | `php tests/CliCredentialExposureTest.php` | Positional credential arguments are rejected; password/pattern and case-sensitive recovery-key round trips succeed; mixed credentials are rejected; secret values do not appear in test failure output | Run CI for the exact head; manual Windows terminal interaction remains NOT RUN |
+| PHP regression suite | `for test in tests/*.php; do php "$test" || exit 1; done` | Every PHP test exits successfully | PASS in CI and Release Gate on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d` |
+| Windows smoke | CI workflow `windows-smoke` job | Composer lock validation/audit, PHP syntax, runtime self-check, source audit, V14 round-trip/restore/archive safety, browser V13 round-trip, external-trust-root signer test, and CLI password/recovery-key round trips pass on a Windows runner | PASS on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; manual XAMPP remains NOT RUN |
+| Browser V13 round-trip | `node tests/BrowserV13RoundTripTest.mjs` | Compatibility regression passes | PASS in CI and Release Gate on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; real-browser UI/accessibility remains NOT RUN |
+| CLI credential handling | `php tests/CliCredentialExposureTest.php` | Positional credential arguments are rejected; password/pattern and case-sensitive recovery-key round trips succeed; mixed credentials are rejected; secret values do not appear in test failure output | Automated test PASS in Windows Smoke on candidate `617b1838c1810f70f3ab8599188b9fd533a4754d`; manual PowerShell interaction remains NOT RUN |
 | Stable binary format | `php tests/StablePackageFormatTest.php` | Fixture, adversarial and round-trip assertions pass | Require the PHP 8.2/8.3 and Windows stable-format jobs on the exact PR #38 head; local XAMPP/shared-hosting behavior remains NOT RUN and this format is not the production/default writer |
 | Stable-format KDF budget | Benchmark the fixed default (3 operations, 256 MiB) and maximum accepted KDF cost under supported PHP, Windows, XAMPP/shared hosting, and concurrent failed unlocks | No unexpected process termination or host memory exhaustion; latency fits the deployment budget | NOT RUN on a real target host; do not change the binary KDF profile without a reviewed compatibility/security decision |
 | Catalog-list integrity | `php tests/PackageCatalogListingTest.php` | Corrupt or symlinked catalog records are rejected, not silently skipped | Run linked CI for the exact head |
 | Upload cleanup | `php tests/ResumableUploadCleanupTest.php` | Owned files are removed, nested symlinks are not followed, failures are surfaced | Linux coverage added; Windows/shared-hosting confirmation NOT RUN |
 | Signed release artifact | Build and verify with an independently distributed trusted public key | Signature and hashes verify independently of the build tree | NOT RUN; no v1.0.0 release artifact has been signed and published |
 
-A real Composer-generated lockfile is committed on the reconciliation branch. It was re-resolved by the Composer workflow on 2026-12-16; the locked `symfony/filesystem` is `v7.4.27` (above the patched `7.4.23` minimum). `composer validate --strict --no-check-publish`, locked installation, and `composer audit --no-interaction` passed on candidate commit `9c9e50c`. Re-run all gates on the exact latest candidate head before release approval.
+A real Composer-generated lockfile is committed on the reconciliation branch. It was re-resolved by Composer on 2026-12-16; the locked `symfony/filesystem` is `v7.4.27` (above the patched `7.4.23` minimum). Strict validation, locked installation, and `composer audit --no-interaction` passed on candidate commit `617b1838c1810f70f3ab8599188b9fd533a4754d`. Automated PASS results are not a substitute for the manual release checks below.
 
 ## Windows / XAMPP deployment
 
