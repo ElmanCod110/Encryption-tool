@@ -13,7 +13,7 @@
 - Added HTTP regressions for configuration failure privacy, method Allow headers, authentication, missing job/package privacy, catalog failure, and restore storage failure.
 - Added regressions for corrupt ZIPs, archive traversal, existing-output preservation, catalog listing integrity, controller cleanup, and resumable-upload symlink safety.
 - Separated V14 authentication/stream rejection from storage errors while preserving atomic link-based no-replace publication; temporary file identities and restrictive modes are checked before publication.
-- Added the Composer-generated lockfile to the release-readiness work branch and made the manual lock refresh workflow fail before creating a PR when dependency audit fails.
+- Generated and committed the Composer lockfile on the reconciliation branch. The branch-scoped refresh workflow validates and audits the resolved graph before committing it; the dependency audit is a hard failure.
 - Ported the Windows source-audit self-path normalization and strengthened release-signing input/write verification.
 - Reconciled the API error contract and reproducible QA matrix; manual Windows/XAMPP, real-browser, independently trusted signed-artifact, and independent security-review gates remain NOT RUN.
 - Kept the stable binary package format isolated in PR #38; it is not the default production writer and is not yet approved for v1.0.0.
@@ -21,6 +21,7 @@
 - Added a release-readiness lockfile gate and full regression/security suite to the Security and Release Integrity workflow.
 - Fixed a false-positive restore-safety test so an existing destination is accepted as rejected only when the expected typed storage exception is thrown, and verified its content remains unchanged.
 - Documented V14/stable-format metadata leakage, offline password-and-pattern guessing, sender-authenticity limits, and the explicit legacy-reader/migration policy.
+- Added a complete documentation set covering project architecture and workflows, development setup, contribution/review rules, operations and recovery, MIT/third-party licensing boundaries, and a central documentation index.
 
 - Add an executable release-signing regression that verifies Ed25519 signatures against an independently pinned external trust root.
 - Fail closed when the audit hash-chain head is missing or corrupt, verify chain integrity before appending, and redact sensitive audit context keys by normalized fragments.
