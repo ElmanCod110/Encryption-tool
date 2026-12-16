@@ -45,8 +45,8 @@ $temp = null;
 $exitCode = 0;
 try {
     if ($recoveryKey !== '') {
-        $recoveryKey = strtoupper(trim($recoveryKey));
-        if (!preg_match('/^[0-9A-F]{64}$/', $recoveryKey)) {
+        $recoveryKey = trim($recoveryKey);
+        if (!preg_match('/^[A-Za-z0-9_-]{43}$/', $recoveryKey)) {
             throw new RuntimeException('Invalid recovery key.');
         }
     } else {
