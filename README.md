@@ -82,6 +82,8 @@ After a real root `composer.lock` has been generated with Composer and committed
 
 Before a release, work through the [reproducible release QA matrix](docs/RELEASE-QA.md). It separates CI evidence from manual Windows/XAMPP and real-browser checks; manual scenarios must remain NOT RUN until tested.
 
+For detailed hands-on procedures covering XAMPP, Windows storage failures, CLI credential handling, real-browser checks, target-host KDF measurements, independent review, and release signing, use the [manual release validation runbook](docs/MANUAL-RELEASE-VALIDATION.md).
+
 ## Security limitations and exposed metadata
 
 Encryption does not hide every property of a V14 package. The readable package header/completion records expose the format and generation identifiers, random package ID, creation time, cryptographic/KDF profile, whether a recovery slot exists, and integrity-binding values. ZIP entry structure and encrypted blob lengths can reveal the approximate number and sizes of files and the total package size. The encrypted manifest protects filenames and directory relationships; it does not make the entire package indistinguishable from random data of a fixed size.
