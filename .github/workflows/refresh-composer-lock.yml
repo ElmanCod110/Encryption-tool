@@ -2,6 +2,9 @@ name: Refresh Composer Lockfile
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - work/v1.0.0-reconciliation-2026-10-27
 
 permissions:
   contents: write
