@@ -66,9 +66,9 @@ The recovery key, when enabled, is printed once after successful creation. Store
 
 ```bash
 read -r -s -p "Package password: " SPK_PASSWORD
-printf '\\n'
+printf '\n'
 read -r -s -p "Package pattern: " SPK_PATTERN
-printf '\\n'
+printf '\n'
 export SPK_PASSWORD SPK_PATTERN
 
 php bin/encrypt-directory.php "./source-folder" "./packages"
@@ -112,7 +112,7 @@ if ($cliExitCode -ne 0) { throw "Package restore failed with exit code $cliExitC
 
 ```bash
 read -r -s -p "Recovery key: " SPK_RECOVERY_KEY
-printf '\\n'
+printf '\n'
 export SPK_RECOVERY_KEY
 
 php bin/decrypt-package.php "./packages/<package-id>" "./restored"
