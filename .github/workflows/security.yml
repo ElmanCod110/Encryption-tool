@@ -56,6 +56,9 @@ jobs:
       - name: Dependency audit
         run: composer audit --no-interaction
 
+      - name: Static analysis (PHPStan level 7)
+        run: vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress
+
       - name: Core tests
         run: |
           set -e
