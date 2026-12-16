@@ -18,20 +18,19 @@ Use PHP 8.2+ with Sodium and Zip enabled. Validate the real deployment platform 
 
 ## Composer
 
-Before release, create a real lockfile in a normal development environment:
+A Composer-generated root composer.lock is part of the reconciliation candidate. For normal setup and release validation, install the locked graph:
 
-```bash
-composer update
+~~~bash
 composer validate --strict --no-check-publish
-composer audit --no-interaction
-```
-
-Commit `composer.lock`. CI should then use:
-
-```bash
 composer install --no-interaction --prefer-dist --no-progress
 composer audit --no-interaction
-```
+~~~
+
+Do **not** run composer update during routine installation or release validation. Use it only when intentionally refreshing dependencies; review package versions, licenses and advisories, rerun the full test suite, and commit the regenerated lockfile.
+
+## Command-line usage
+
+The standalone V14 tools do not accept secrets as command-line arguments. Supply passwords/patterns or a recovery key through temporary process environment variables and clear them after use. Follow [CLI Usage](CLI-USAGE.md) for PowerShell and Bash examples.
 
 ## Release signing
 

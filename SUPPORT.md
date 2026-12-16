@@ -1,6 +1,6 @@
 # Support
 
-Read [README.md](README.md), [CHANGELOG.md](CHANGELOG.md), and the relevant documents in `docs/` before opening an issue.
+Start with the [documentation index](docs/README.md) and [Project Guide](docs/PROJECT-GUIDE.md). Check [CHANGELOG.md](CHANGELOG.md), the relevant technical document, and existing GitHub issues before opening a new request.
 
 For a bug report, include reproducible steps, expected and actual behavior, the application version from `VERSION`, PHP and browser versions where relevant, and redacted diagnostic output. Never include passwords, patterns, recovery keys, plaintext, server secrets, or private signing keys.
 

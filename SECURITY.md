@@ -2,6 +2,9 @@
 
 ## Scope
 
+See the [Threat Model](docs/THREAT-MODEL.md), [Project Guide](docs/PROJECT-GUIDE.md), and [License and Legal Notes](docs/LEGAL-AND-LICENSE.md) for the documented security boundary and limitations.
+
+
 Reports are welcome for defects affecting the active application, package parsing, archive handling, authentication/session controls, upload and restore workflows, and release integrity.
 
 ## Reporting a vulnerability
