@@ -11,8 +11,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: composer-lock-refresh-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   refresh-lockfile:
+    if: github.ref_name == 'work/v1.0.0-reconciliation-2026-10-27'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -44,4 +49,6 @@ jobs:
             exit 0
           fi
           git commit -m "build(deps): refresh Composer lockfile"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
