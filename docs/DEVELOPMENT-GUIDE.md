@@ -194,7 +194,7 @@ Update dependencies intentionally, review licenses and advisories, regenerate co
 - Keep strict typing and declare strict types in PHP source files.
 - Prefer small single-purpose classes and explicit exception types for expected failures.
 - Validate untrusted data at the boundary, then pass validated values inward.
-- Avoid broad catch-all blocks that convert server faults into 4xx responses.
+- Avoid broad blanket exception handlers that convert server faults into 4xx responses.
 - Never return stack traces, absolute paths, passwords, patterns, recovery keys, or raw exception messages to clients.
 - Zeroize sensitive variables where the PHP/libsodium lifecycle permits it; do not claim this erases every runtime copy.
 - Use the existing configuration for paths and resource limits rather than scattering literals.
