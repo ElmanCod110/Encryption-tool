@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap.php';
 
-use SecurePackage\\Project\\PackageArchive;
-use SecurePackage\\Project\\V14PackageReader;
-use SecurePackage\\Security\\Validator;
+use SecurePackage\Project\PackageArchive;
+use SecurePackage\Project\V14PackageReader;
+use SecurePackage\Security\Validator;
 
 if ($argc !== 3) {
     fwrite(STDERR, "Usage: php decrypt-package.php <package-dir-or-spkg14> <output-dir>\n");
@@ -54,7 +54,7 @@ try {
         Validator::validatePattern($pattern);
     }
 
-    if (is_file($package) && preg_match('/\\.spkg14$/i', $package)) {
+    if (is_file($package) && preg_match('/\.spkg14$/i', $package)) {
         $temp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'secure-package-v14-' . bin2hex(random_bytes(12));
         (new PackageArchive())->extract($package, $temp);
         $package = $temp;
