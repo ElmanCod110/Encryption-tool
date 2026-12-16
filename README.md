@@ -67,6 +67,23 @@ SPK_NAME_PEPPER=<long-random-server-secret>
 
 Keep `storage/`, configuration, environment secrets, and release signing keys outside the public web root. Do not deploy an embedded release public key as the only trust root for high-assurance release verification.
 
+## Documentation
+
+Start with the [documentation index](docs/README.md) or the [complete project guide](docs/PROJECT-GUIDE.md).
+
+Core references:
+- [Development Guide](docs/DEVELOPMENT-GUIDE.md)
+- [Contribution Policy](docs/CONTRIBUTION-POLICY.md)
+- [Operations, Backup and Recovery](docs/OPERATIONS-AND-RECOVERY.md)
+- [License and Legal Notes](docs/LEGAL-AND-LICENSE.md)
+- [Security Policy](SECURITY.md)
+- [Threat Model](docs/THREAT-MODEL.md)
+- [V14 Format](docs/FORMAT.md)
+- [Migration Notes](docs/MIGRATION.md)
+- [API Error Contract](docs/API-ERROR-CONTRACT.md)
+- [Release QA Matrix](docs/RELEASE-QA.md)
+- [Manual Release Validation](docs/MANUAL-RELEASE-VALIDATION.md)
+
 ## Testing and release gates
 
 ```bash
@@ -78,7 +95,7 @@ composer validate --strict --no-check-publish
 composer audit --no-interaction
 ```
 
-After a real root `composer.lock` has been generated with Composer and committed, install the locked dependency graph with `composer install --no-interaction --prefer-dist --no-progress`. Do not treat `composer install` without a lockfile as a reproducible dependency install; the release workflow intentionally fails while the lockfile is missing.
+The reconciliation branch now contains a real Composer-generated root `composer.lock`. For a normal checkout, use `composer install --no-interaction --prefer-dist --no-progress`; do not run `composer update` unless you intentionally plan and review a dependency refresh. Check that the lockfile is present in the branch you have checked out.
 
 Before a release, work through the [reproducible release QA matrix](docs/RELEASE-QA.md). It separates CI evidence from manual Windows/XAMPP and real-browser checks; manual scenarios must remain NOT RUN until tested.
 
