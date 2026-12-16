@@ -27,6 +27,7 @@ For a clean checkout with PHP 8.2+ and required extensions:
 | PHP regression suite | `for test in tests/*.php; do php "$test" || exit 1; done` | Every PHP test exits successfully | Run linked CI for the exact head |
 | Windows smoke | CI workflow `windows-smoke` job | Composer lock validation/audit, PHP syntax, runtime self-check, source audit, V14 round-trip/restore/archive safety, browser V13 round-trip, and external-trust-root signer test pass on a Windows runner | Run linked CI for the exact head |
 | Browser V13 round-trip | `node tests/BrowserV13RoundTripTest.mjs` | Compatibility regression passes | Run linked CI for the exact head |
+| CLI credential handling | `php tests/CliCredentialExposureTest.php` | Positional credential arguments are rejected; environment-based create/restore round trip succeeds | Run CI for the exact head; manual Windows terminal workflow remains NOT RUN |
 | Stable binary format | `php tests/StablePackageFormatTest.php` | Fixture, adversarial and round-trip assertions pass | Require the PHP 8.2/8.3 and Windows stable-format jobs on the exact PR #38 head; local XAMPP/shared-hosting behavior remains NOT RUN and this format is not the production/default writer |
 | Stable-format KDF budget | Benchmark the fixed default (3 operations, 256 MiB) and maximum accepted KDF cost under supported PHP, Windows, XAMPP/shared hosting, and concurrent failed unlocks | No unexpected process termination or host memory exhaustion; latency fits the deployment budget | NOT RUN on a real target host; do not change the binary KDF profile without a reviewed compatibility/security decision |
 | Catalog-list integrity | `php tests/PackageCatalogListingTest.php` | Corrupt or symlinked catalog records are rejected, not silently skipped | Run linked CI for the exact head |
@@ -66,6 +67,17 @@ Use disposable fixtures only. Never use production data or credentials.
 | Malformed/truncated/tampered package | Rejected; no incomplete plaintext output remains | Automated regression coverage exists; re-run on final candidate |
 | Interrupted extraction/cleanup failure | Remaining owned temporary data is detected and cleanup failure is surfaced | Automated tests exist; cross-platform confirmation NOT RUN |
 
+## Standalone CLI
+
+Use the hidden-prompt procedures in [CLI Usage](CLI-USAGE.md). Do not use real credentials in test evidence.
+
+| Scenario | Expected result | Result |
+| --- | --- | --- |
+| Password and pattern create/restore | The CLI receives secrets through process environment variables and restores a disposable fixture byte-for-byte | Automated round-trip is covered by CI; manual Windows/XAMPP execution NOT RUN |
+| Recovery-key restore | The recovery key is supplied through `SPK_RECOVERY_KEY`, independently of the password/pattern pair | API/library recovery coverage exists; manual CLI recovery-key workflow NOT RUN |
+| Argument privacy | Legacy positional secret arguments are rejected and a test sentinel is not echoed | Automated regression runs in CI |
+| Environment cleanup | Secret environment variables are removed from the CLI process after reading and cleared in the caller shell after the operation | Code path covered; manual process-inspection QA NOT RUN |
+
 ## Browser compatibility
 
 Run in real browsers; JavaScript syntax tests alone are not browser compatibility evidence. Record the browser name/version, OS, commit and console errors.
@@ -79,6 +91,8 @@ Run in real browsers; JavaScript syntax tests alone are not browser compatibilit
 | Responsive layout | Views remain usable at narrow and wide viewports | NOT RUN |
 | Reduced motion | Reduced-motion preference is respected | NOT RUN |
 | Error states | Messages are understandable without stack traces, paths or secrets | NOT RUN |
+
+See [CLI Usage](CLI-USAGE.md) for the manual command-line test procedure.
 
 ## Release evidence required
 
